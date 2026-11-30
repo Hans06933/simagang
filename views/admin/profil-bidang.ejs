@@ -1,0 +1,108 @@
+<div class="max-w-5xl mx-auto">
+  <!-- Header Halaman -->
+  <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+      <h1 class="text-2xl md:text-3xl font-bold text-gray-800 tracking-tight">Profil & Kuota Bidang</h1>
+      <p class="text-gray-500 text-sm mt-1">Kelola informasi, koordinator, dan kapasitas kuota untuk bidang Anda.</p>
+    </div>
+    <div class="bg-blue-50 text-blue-700 px-4 py-2 rounded-xl border border-blue-100 font-semibold text-sm flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      Admin Bidang
+    </div>
+  </div>
+
+  <!-- Kartu Statistik Ringkas -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-blue-500">
+      <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Total Kuota</p>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-gray-800"><%= bidang.kuotaTotal %></h3>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-green-500">
+      <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Kuota Terisi</p>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-gray-800"><%= bidang.kuotaTerisi %></h3>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-orange-500">
+      <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Sisa Kuota</p>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-gray-800"><%= bidang.kuotaTotal - bidang.kuotaTerisi %></h3>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-purple-500">
+      <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Persentase</p>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-gray-800"><%= bidang.kuotaTotal > 0 ? Math.round((bidang.kuotaTerisi / bidang.kuotaTotal) * 100) : 0 %>%</h3>
+    </div>
+  </div>
+
+  <!-- Form Profil Bidang (2 Kolom) -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <form action="/admin/profil-bidang" method="POST">
+      
+      <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Kolom Kiri: Info Umum -->
+        <div class="space-y-5">
+          <h3 class="font-bold text-gray-800 text-lg border-b pb-2 mb-4">Informasi Bidang</h3>
+          
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Nama Bidang</label>
+            <input type="text" value="<%= bidang.namaBidang %>" class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 text-gray-500 cursor-not-allowed text-sm font-semibold" readonly>
+            <p class="text-[10px] text-gray-400 mt-1">Nama bidang hanya dapat diubah oleh Superadmin.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Nama Koordinator Lapangan</label>
+            <div class="relative">
+              <span class="absolute left-3 top-3 text-gray-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              </span>
+              <input type="text" name="koordinator" value="<%= bidang.koordinator || '' %>" class="w-full pl-10 border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50 text-sm font-semibold" required placeholder="Nama Koordinator">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Deskripsi Singkat</label>
+            <textarea name="deskripsi" rows="4" class="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50 text-sm" placeholder="Jelaskan tugas atau fokus bidang ini..."><%= bidang.deskripsi || '' %></textarea>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Pengaturan Kuota -->
+        <div class="space-y-5">
+          <h3 class="font-bold text-gray-800 text-lg border-b pb-2 mb-4">Kapasitas Kuota</h3>
+          
+          <div class="bg-blue-50 border border-blue-100 p-5 rounded-xl">
+            <label class="block text-xs font-semibold text-blue-800 uppercase mb-2">Total Kuota Maksimal</label>
+            <div class="flex items-center gap-4">
+              <input type="number" name="kuotaTotal" value="<%= bidang.kuotaTotal %>" min="<%= bidang.kuotaTerisi %>" class="w-32 border border-blue-300 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white text-2xl font-bold text-center text-blue-900" required>
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold text-gray-700">Peserta</span>
+                <span class="text-xs text-gray-500">Batas maksimal</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-red-600 font-medium mt-3 flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              Kuota tidak boleh kurang dari <%= bidang.kuotaTerisi %> (jumlah terisi).
+            </p>
+          </div>
+
+          <!-- Info Visual Bar Kuota -->
+          <div class="mt-4">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-bold text-gray-700">Penggunaan Kuota Saat Ini</span>
+              <span class="font-bold text-blue-700"><%= bidang.kuotaTotal > 0 ? Math.round((bidang.kuotaTerisi / bidang.kuotaTotal) * 100) : 0 %>%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3">
+              <div class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: <%= bidang.kuotaTotal > 0 ? (bidang.kuotaTerisi / bidang.kuotaTotal) * 100 : 0 %>%"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Tombol -->
+      <div class="bg-gray-50 px-6 md:px-8 py-4 border-t border-gray-100 flex justify-end">
+        <button type="submit" class="w-full md:w-auto bg-blue-700 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-800 transition shadow-md flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Simpan Perubahan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

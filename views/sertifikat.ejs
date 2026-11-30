@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Sertifikat Magang - <%= p.namaLengkap %></title> <!-- Ganti judul statis -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+    .serif { font-family: 'Playfair Display', serif; }
+    @media print {
+      body { background-color: white; }
+      .no-print { display: none; }
+      .cert-container { box-shadow: none !important; border: 2px solid #ccc !important; }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 md:p-10">
+
+  <!-- Tombol Print -->
+  <div class="fixed top-4 right-4 no-print">
+    <button onclick="window.print()" class="bg-blue-700 text-white px-6 py-3 rounded-full font-bold shadow-lg hover:bg-blue-800 transition flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+      Cetak / Simpan PDF
+    </button>
+  </div>
+
+  <!-- Desain Sertifikat -->
+  <div class="cert-container bg-white w-full max-w-4xl shadow-2xl relative overflow-hidden" style="aspect-ratio: 1.414 / 1;">
+    
+    <!-- Ornamen Bingkai -->
+    <div class="absolute inset-4 border-4 border-blue-900 z-0"></div>
+    <div class="absolute inset-6 border border-yellow-500 z-0"></div>
+
+    <!-- Ornamen Sudut -->
+    <div class="absolute top-4 left-4 w-16 h-16 border-t-8 border-l-8 border-yellow-500 z-0"></div>
+    <div class="absolute top-4 right-4 w-16 h-16 border-t-8 border-r-8 border-yellow-500 z-0"></div>
+    <div class="absolute bottom-4 left-4 w-16 h-16 border-b-8 border-l-8 border-yellow-500 z-0"></div>
+    <div class="absolute bottom-4 right-4 w-16 h-16 border-b-8 border-r-8 border-yellow-500 z-0"></div>
+
+    <div class="relative z-10 h-full flex flex-col items-center justify-center text-center px-16 py-12">
+      
+      <!-- Logo -->
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logo_Kabupaten_Tangerang.png/120px-Logo_Kabupaten_Tangerang.png" alt="Logo" class="h-24 mb-4">
+      
+      <h3 class="text-gray-600 tracking-widest uppercase text-sm font-semibold mb-2">Dinas Komunikasi dan Informatika</h3>
+      <h2 class="text-gray-800 tracking-widest uppercase text-lg font-semibold mb-8">Kabupaten Tangerang</h2>
+
+      <h1 class="serif text-5xl font-bold text-blue-900 mb-6">SERTIFIKAT</h1>
+      <p class="text-gray-500 mb-2">Diberikan kepada:</p>
+      
+      <h2 class="serif text-4xl font-bold text-gray-900 mb-4"><%= p.namaLengkap %></h2>
+      
+      <p class="text-gray-600 text-sm max-w-2xl leading-relaxed mb-8">
+        Sebagai peserta Program Magang / Praktik Kerja Lapangan (PKL) di 
+        <span class="font-bold text-gray-800"><%= p.bidang.namaBidang %></span>, 
+        Dinas Komunikasi dan Informatika Kabupaten Tangerang, 
+        terhitung sejak tanggal <b><%= new Date(p.tanggalMulai).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) %></b> 
+        sampai dengan <b><%= new Date(p.tanggalSelesai).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) %></b>.
+      </p>
+
+      <div class="flex w-full justify-between items-end mt-auto px-12">
+        <!-- Nomor Sertifikat -->
+        <div class="text-left text-xs text-gray-500">
+          <p>No. Sertifikat:</p>
+          <p class="font-mono font-bold text-gray-800 text-sm"><%= p.noPendaftaran %></p>
+        </div>
+        
+        <!-- Tanda Tangan -->
+        <div class="text-center">
+          <p class="text-gray-600 mb-16 text-sm">Tangerang, <%= new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) %></p>
+          <p class="font-bold text-gray-900 border-b border-gray-400 pb-1 inline-block">Kepala Dinas Komunikasi dan Informatika</p>
+          <p class="text-xs text-gray-500 mt-1">NIP. 197XXXXXXXXXXXXXXX</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

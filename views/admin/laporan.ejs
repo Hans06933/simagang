@@ -1,0 +1,120 @@
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Laporan & Rekapitulasi</h1>
+    <p class="text-gray-500 text-sm mt-1">Ringkasan data pendaftar dan hasil seleksi magang.</p>
+  </div>
+  <!-- Tombol Cetak -->
+  <button onclick="window.print()" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold text-sm hover:bg-gray-50 transition shadow-sm flex items-center gap-2 print:hidden">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+    Cetak Laporan
+  </button>
+</div>
+
+<!-- Statistik Utama -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
+  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-blue-500">
+    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Total Pendaftar</p>
+    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.total %></h3>
+  </div>
+  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-green-500">
+    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Diterima</p>
+    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.diterima %></h3>
+  </div>
+  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-orange-500">
+    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Proses</p>
+    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.pending %></h3>
+  </div>
+  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-red-500">
+    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Ditolak</p>
+    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.ditolak %></h3>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  
+  <!-- KIRI: Grafik Visual (CSS Bar Chart) -->
+  <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+    <h3 class="font-bold text-gray-800 mb-6 flex items-center gap-2">
+      <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
+      Ringkasan Visual
+    </h3>
+    
+    <div class="space-y-5">
+      <!-- Bar Diterima -->
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-semibold text-gray-700">Diterima</span>
+          <span class="font-bold text-green-600"><%= stats.diterima %> Peserta</span>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-3">
+         <div class="bg-green-500 h-3 rounded-full" style="width: <%= (stats.total > 0 ? (stats.diterima / stats.total) * 100 : 0) %>%"></div>
+        </div>
+      </div>
+      
+      <!-- Bar Proses -->
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-semibold text-gray-700">Sedang Diproses</span>
+          <span class="font-bold text-orange-600"><%= stats.pending %> Peserta</span>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-3">
+          <div class="bg-orange-500 h-3 rounded-full" style="width: <%= stats.total > 0 ? (stats.pending / stats.total) * 100 : 0 %>%"></div>
+        </div>
+      </div>
+
+      <!-- Bar Ditolak -->
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-semibold text-gray-700">Ditolak</span>
+          <span class="font-bold text-red-600"><%= stats.ditolak %> Peserta</span>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-3">
+          <div class="bg-red-500 h-3 rounded-full" style="width: <%= (stats.total > 0 ? (stats.ditolak / stats.total) * 100 : 0) %>%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KANAN: Tabel Rekap Per Bidang -->
+  <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div class="px-6 py-5 border-b border-gray-100 bg-gray-50/50">
+      <h3 class="font-bold text-gray-800">Rekapitulasi per Bidang</h3>
+    </div>
+    
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-white text-gray-500 uppercase text-[11px] font-bold border-b border-gray-100 tracking-wider">
+          <tr>
+            <th class="px-6 py-4">Bidang</th>
+            <th class="px-4 py-4 text-center">Pendaftar</th>
+            <th class="px-4 py-4 text-center text-green-600">Diterima</th>
+            <th class="px-4 py-4 text-center text-orange-600">Proses</th>
+            <th class="px-4 py-4 text-center text-red-600">Ditolak</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <!-- PENGECEKAN YANG DIPERBAIKI -->
+          <% if (bidangStats && bidangStats.length > 0) { %>
+            <% bidangStats.forEach(b => { %>
+              <tr class="hover:bg-blue-50/30 transition">
+                <td class="px-6 py-4">
+                  <p class="font-bold text-gray-800"><%= b.nama %></p>
+                  <p class="text-[10px] text-gray-500 mt-0.5">Kuota: <%= b.terisi %> / <%= b.kuota %></p>
+                </td>
+                <td class="px-4 py-4 text-center font-bold text-gray-700"><%= b.total %></td>
+                <td class="px-4 py-4 text-center font-bold text-green-600"><%= b.diterima %></td>
+                <td class="px-4 py-4 text-center font-bold text-orange-600"><%= b.pending %></td>
+                <td class="px-4 py-4 text-center font-bold text-red-600"><%= b.ditolak %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="5" class="text-center py-10 text-gray-500 text-sm">
+                Tidak ada data rekapitulasi yang dapat ditampilkan.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>

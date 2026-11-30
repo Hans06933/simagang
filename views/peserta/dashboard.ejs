@@ -1,0 +1,162 @@
+<div class="max-w-5xl mx-auto space-y-5 md:space-y-6">
+
+  <!-- ======================================================== -->
+  <!-- 1. HEADER HALAMAN & PILL SELAMAT DATANG                 -->
+  <!-- ======================================================== -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+    <div>
+      <h1 class="text-xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Peserta</h1>
+      <p class="text-slate-500 text-xs md:text-sm mt-1">Pantau status pendaftaran dan aktivitas magang Anda.</p>
+    </div>
+    <!-- Pill Selamat Datang Sesuai Gambar -->
+    <div class="bg-[#e4effd] text-[#1c64df] px-4 py-2 rounded-xl font-bold text-xs md:text-sm border border-blue-200/50 shadow-sm">
+      Selamat Datang, <%= user ? user.name : 'Peserta' %>
+    </div>
+  </div>
+
+  <% if (!pendaftaran) { %>
+    <!-- KONDISI JIKA BELUM MENDAFTAR -->
+    <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 text-center py-12">
+      <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800 mb-1">Belum Melakukan Pendaftaran</h3>
+      <p class="text-slate-500 text-xs mb-5">Silakan pilih bidang magang dan kirim berkas persyaratan Anda sekarang.</p>
+      <a href="/pendaftaran" class="inline-flex items-center gap-2 bg-[#1d68ed] text-white px-6 py-2.5 rounded-xl font-bold text-xs hover:bg-blue-700 transition shadow-sm">
+        Daftar Magang Sekarang &rarr;
+      </a>
+    </div>
+
+  <% } else { %>
+    
+    <!-- ======================================================== -->
+    <!-- 2. KARTU NO. PENDAFTARAN & BIDANG PILIHAN (DENGAN GARIS) -->
+    <!-- ======================================================== -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+      
+      <!-- Card No. Pendaftaran -->
+      <div class="bg-white p-5 md:p-6 rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 border-l-[6px] border-l-[#1d68ed] flex flex-col justify-center">
+        <p class="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">NO. PENDAFTARAN</p>
+        <p class="text-xl md:text-2xl font-bold text-slate-800 font-mono tracking-tight"><%= pendaftaran.noPendaftaran %></p>
+      </div>
+
+      <!-- Card Bidang Pilihan -->
+      <div class="bg-white p-5 md:p-6 rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 border-l-[6px] border-l-[#1d68ed] flex flex-col justify-center">
+        <p class="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">BIDANG PILIHAN</p>
+        <p class="text-lg md:text-2xl font-bold text-slate-800 leading-tight">
+          <%= pendaftaran.bidang ? pendaftaran.bidang.namaBidang : 'Bidang Magang' %>
+        </p>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 3. KOTAK STATUS PENDAFTARAN (PERSIS GAMBAR 1 & 2)         -->
+    <!-- ======================================================== -->
+    <div class="bg-white p-5 md:p-7 rounded-2xl md:rounded-3xl shadow-sm border border-slate-100">
+      
+      <!-- Header Label & Pill Status -->
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-slate-500 text-xs font-bold uppercase tracking-wider">STATUS PENDAFTARAN</span>
+        
+        <!-- Pill Badge Status -->
+        <span class="px-3.5 py-1 rounded-full font-extrabold uppercase text-[11px] tracking-wide
+          <%= pendaftaran.status === 'diterima' ? 'bg-[#0a2f7d] text-white' : 
+              pendaftaran.status === 'pending' ? 'bg-amber-100 text-amber-800' : 
+              pendaftaran.status === 'verifikasi' ? 'bg-blue-100 text-blue-800' : 
+              pendaftaran.status === 'selesai' ? 'bg-slate-800 text-white' : 'bg-rose-100 text-rose-800' %>">
+          <%= pendaftaran.status %>
+        </span>
+      </div>
+
+      <!-- KONTEN BOX STATUS SESUAI DATA ASLI -->
+      <% if (pendaftaran.status === 'diterima') { %>
+        <!-- Status Diterima (Persis Gambar) -->
+        <div class="bg-[#e9f2fd] border border-[#cbe1fc] rounded-2xl p-5 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <!-- Centang Bulat Biru -->
+            <div class="w-6 h-6 rounded-full bg-[#1d68ed] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 shadow-sm">
+              ✓
+            </div>
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm md:text-base leading-snug">Selamat! Anda Diterima</h4>
+              <p class="text-xs md:text-sm text-slate-600 mt-1 leading-relaxed">
+                Silakan buka menu <span class="font-semibold text-slate-800">"Report Harian"</span> <%= 'di sebelah kiri' %> untuk mulai mengisi laporan harian Anda.
+              </p>
+            </div>
+          </div>
+          <!-- Tombol Aksi Report (Di Desktop Navy, Di HP Full-Width Biru Sesuai Gambar 2) -->
+          <div class="w-full md:w-auto mt-2 md:mt-0">
+            <a href="/peserta/report" class="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-[#1d68ed] md:bg-[#0c1f46] hover:bg-blue-700 md:hover:bg-[#07132b] text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition active:scale-95">
+              <span>Isi Report Sekarang</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+      <% } else if (pendaftaran.status === 'pending' || pendaftaran.status === 'verifikasi') { %>
+        <!-- Status Pending / Verifikasi -->
+        <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-5 md:p-6 flex items-start gap-3.5">
+          <div class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 shadow-sm">
+            ⏳
+          </div>
+          <div>
+            <h4 class="font-bold text-amber-900 text-sm md:text-base leading-snug">Menunggu Verifikasi Berkas</h4>
+            <p class="text-xs md:text-sm text-amber-800 mt-1 leading-relaxed">
+              Mohon tunggu, berkas pendaftaran Anda sedang dalam proses penelaahan oleh tim verifikator Diskominfo. Anda belum dapat mengisi Report Harian sebelum dinyatakan diterima.
+            </p>
+          </div>
+        </div>
+
+      <% } else if (pendaftaran.status === 'ditolak') { %>
+        <!-- Status Ditolak -->
+        <div class="bg-rose-50 border border-rose-200/80 rounded-2xl p-5 md:p-6 flex items-start gap-3.5">
+          <div class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 shadow-sm">
+            ✕
+          </div>
+          <div>
+            <h4 class="font-bold text-rose-900 text-sm md:text-base leading-snug">Pendaftaran Belum Diterima</h4>
+            <p class="text-xs md:text-sm text-rose-800 mt-1 leading-relaxed">
+              <%= pendaftaran.catatanAdmin || 'Mohon maaf, kuota bidang atau berkas yang Anda ajukan belum dapat kami terima pada periode kali ini.' %>
+            </p>
+          </div>
+        </div>
+      <% } %>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 4. BERKAS YANG DIUNGGAH (PILL ABU-ABU SESUAI GAMBAR)      -->
+    <!-- ======================================================== -->
+    <div class="bg-white p-5 md:p-7 rounded-2xl md:rounded-3xl shadow-sm border border-slate-100">
+      <h3 class="font-bold text-slate-900 text-sm md:text-base mb-3">Berkas yang Diunggah</h3>
+      
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- File CV -->
+        <% if (pendaftaran.fileCv) { %>
+          <a href="/uploads/<%= pendaftaran.fileCv %>" target="_blank" class="inline-flex items-center gap-2 bg-[#e2eaf5] hover:bg-[#d4e1f0] text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200/50 transition shadow-xs active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>CV</span>
+          </a>
+        <% } %>
+
+        <!-- File Surat Pengantar -->
+        <% if (pendaftaran.fileSuratPengantar) { %>
+          <a href="/uploads/<%= pendaftaran.fileSuratPengantar %>" target="_blank" class="inline-flex items-center gap-2 bg-[#e2eaf5] hover:bg-[#d4e1f0] text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200/50 transition shadow-xs active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Surat Pengantar</span>
+          </a>
+        <% } %>
+
+        <!-- File Transkrip Nilai -->
+        <% if (pendaftaran.fileTranskrip) { %>
+          <a href="/uploads/<%= pendaftaran.fileTranskrip %>" target="_blank" class="inline-flex items-center gap-2 bg-[#e2eaf5] hover:bg-[#d4e1f0] text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200/50 transition shadow-xs active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Transkrip Nilai</span>
+          </a>
+        <% } %>
+      </div>
+    </div>
+
+  <% } %>
+
+</div>

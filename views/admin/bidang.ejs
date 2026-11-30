@@ -1,0 +1,73 @@
+<div class="mb-8">
+  <h1 class="text-2xl font-bold text-gray-800">Kelola Bidang & Kuota</h1>
+  <p class="text-gray-500 text-sm mt-1">Atur daftar bidang magang, kapasitas kuota, koordinator, dan status aktifnya.</p>
+</div>
+
+<!-- Form Tambah Bidang -->
+<div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+  <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+    <span class="bg-blue-100 text-blue-600 p-1.5 rounded-lg text-sm">➕</span> Tambah Bidang Baru
+  </h3>
+  <form action="/admin/bidang" method="POST" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+    <div class="md:col-span-2">
+      <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Nama Bidang</label>
+      <input name="namaBidang" class="w-full border border-gray-300 p-2.5 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50 text-sm" required>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Koordinator</label>
+      <input name="koordinator" class="w-full border border-gray-300 p-2.5 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50 text-sm">
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Kuota</label>
+      <input type="number" name="kuotaTotal" min="1" class="w-full border border-gray-300 p-2.5 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50 text-sm" required>
+    </div>
+    <button type="submit" class="bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-blue-800 transition shadow-md text-sm h-[42px]">Tambah</button>
+  </form>
+</div>
+
+<!-- Tabel Bidang -->
+<div class="bg-white shadow-sm rounded-2xl border border-gray-100 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-gray-50 text-gray-500 uppercase text-xs font-bold border-b border-gray-100">
+        <tr>
+          <th class="px-6 py-4">Nama Bidang & Deskripsi</th>
+          <th class="px-6 py-4">Koordinator</th>
+          <th class="px-6 py-4">Kuota</th>
+          <th class="px-6 py-4">Status</th>
+          <th class="px-6 py-4 text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        <% bidang.forEach(b => { %>
+          <tr class="hover:bg-blue-50/30 transition">
+            <td class="px-6 py-4">
+              <input form="form-update-<%= b.id %>" name="namaBidang" value="<%= b.namaBidang %>" class="border border-gray-200 p-1.5 rounded-lg w-full text-sm font-semibold text-gray-800 mb-1 focus:ring-2 focus:ring-blue-500">
+              <input form="form-update-<%= b.id %>" name="deskripsi" value="<%= b.deskripsi || '' %>" class="border border-gray-200 p-1.5 rounded-lg w-full text-xs text-gray-500 focus:ring-2 focus:ring-blue-500">
+            </td>
+            <td class="px-6 py-4">
+              <input form="form-update-<%= b.id %>" name="koordinator" value="<%= b.koordinator || '' %>" class="border border-gray-200 p-1.5 rounded-lg w-full text-sm text-gray-700 focus:ring-2 focus:ring-blue-500">
+            </td>
+            <td class="px-6 py-4">
+              <input form="form-update-<%= b.id %>" type="number" name="kuotaTotal" value="<%= b.kuotaTotal %>" class="border border-gray-200 p-1.5 rounded-lg w-20 text-sm text-center font-bold focus:ring-2 focus:ring-blue-500">
+              <span class="block text-[10px] text-gray-500 mt-1">Terisi: <%= b.kuotaTerisi %></span>
+            </td>
+            <td class="px-6 py-4">
+              <label class="inline-flex items-center cursor-pointer">
+                <input form="form-update-<%= b.id %>" type="checkbox" name="isActive" class="sr-only peer" <%= b.isActive ? 'checked' : '' %>>
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 relative"></div>
+                <span class="ml-2 text-xs font-medium text-gray-600"><%= b.isActive ? 'Aktif' : 'Nonaktif' %></span>
+              </label>
+            </td>
+            <td class="px-6 py-4 text-center">
+              <button form="form-update-<%= b.id %>" type="submit" class="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-green-700 transition shadow-sm">Simpan</button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% bidang.forEach(b => { %>
+    <form id="form-update-<%= b.id %>" action="/admin/bidang/update/<%= b.id %>" method="POST" class="hidden"></form>
+  <% }) %>
+</div>

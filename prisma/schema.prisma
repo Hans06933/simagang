@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = "mysql://root:@localhost:3306/simagang"
+}
+
+model Bidang {
+  id          Int          @id @default(autoincrement())
+  namaBidang  String       @db.VarChar(100)
+  deskripsi   String?      @db.Text
+  koordinator String?      @db.VarChar(100)
+  kuotaTotal  Int          @default(0)
+  kuotaTerisi Int          @default(0)
+  isActive    Boolean      @default(true)
+  pendaftaran Pendaftaran[]
+  adminUsers  User[]
+  createdAt   DateTime     @default(now())
+}
+
+model Pendaftaran {
+  id                 Int      @id @default(autoincrement())
+  noPendaftaran      String   @unique @db.VarChar(30)
+  namaLengkap        String   @db.VarChar(100)
+  nik                String   @db.VarChar(16)
+  npm                String   @db.VarChar(30)
+  email              String   @unique @db.VarChar(100)
+  noHp               String   @db.VarChar(15)
+  kampus             String   @db.VarChar(150)
+  jurusan            String   @db.VarChar(100)
+  semester           Int
+  bidangId           Int
+  bidang             Bidang   @relation(fields: [bidangId], references: [id])
+  tanggalMulai       DateTime
+  tanggalSelesai     DateTime
+  fileCv             String   @db.VarChar(255)
+  fileSuratPengantar String   @db.VarChar(255)
+  fileTranskrip      String?  @db.VarChar(255)
+  status             String   @default("pending") @db.VarChar(20)
+  catatanAdmin       String?  @db.Text
+  user               User?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model User {
+  id            Int          @id @default(autoincrement())
+  pendaftaranId Int?         @unique
+  pendaftaran   Pendaftaran? @relation(fields: [pendaftaranId], references: [id])
+  name          String       @db.VarChar(100)
+  email         String       @unique @db.VarChar(100)
+  password      String       @db.VarChar(255)
+  role          String       @default("peserta") @db.VarChar(20)
+  bidangId      Int?
+  bidang        Bidang?      @relation(fields: [bidangId], references: [id])
+  fotoProfil    String?      @db.VarChar(255) 
+  laporan       LaporanHarian[] 
+  createdAt     DateTime     @default(now())
+}
+
+model LaporanHarian {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id])
+  tanggal      DateTime  @default(now())
+  kegiatan     String    @db.Text
+  hasil        String    @db.Text
+  kendala      String?   @db.Text
+  nilai        Int?
+  paraf        Boolean   @default(false)
+  diparafOleh  String?   @db.VarChar(100)
+  tanggalParaf DateTime?
+  createdAt    DateTime  @default(now())
+}

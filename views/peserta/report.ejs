@@ -1,0 +1,57 @@
+<div class="max-w-4xl mx-auto">
+  <div class="mb-8">
+    <h1 class="text-lg font-semibold text-gray-800">Report Harian</h1>
+    <p class="text-gray-500 text-sm mt-1">Isi laporan kegiatan magang Anda setiap hari.</p>
+  </div>
+
+  <!-- Form Input Report -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+    <h3 class="font-bold text-gray-800 mb-4 border-b pb-2">Buat Laporan Baru</h3>
+    <form action="/peserta/report" method="POST" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Tanggal</label>
+          <input type="date" name="tanggal" value="<%= new Date().toISOString().split('T')[0] %>" class="w-full border border-gray-300 p-2.5 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50" required>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Kegiatan</label>
+          <input type="text" name="kegiatan" placeholder="Contoh: Membuat desain poster" class="w-full border border-gray-300 p-2.5 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50" required>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">Hasil / Output</label>
+        <textarea name="hasil" rows="3" placeholder="Jelaskan hasil dari kegiatan..." class="w-full border border-gray-300 p-2.5 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50" required></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">Kendala (Opsional)</label>
+        <textarea name="kendala" rows="2" placeholder="Apakah ada kendala hari ini?" class="w-full border border-gray-300 p-2.5 rounded-xl focus:ring-2 focus:ring-blue-500 bg-gray-50"></textarea>
+      </div>
+      <button type="submit" class="bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-blue-800 transition shadow-md">Kirim Laporan</button>
+    </form>
+  </div>
+
+  <!-- Riwayat Report -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+      <h3 class="font-bold text-gray-800">Riwayat Laporan</h3>
+    </div>
+    <div class="divide-y divide-gray-100">
+      <% if (laporan.length > 0) { %>
+        <% laporan.forEach(l => { %>
+          <div class="p-6">
+            <div class="flex justify-between items-start mb-2">
+              <span class="font-bold text-blue-700"><%= new Date(l.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+            </div>
+            <p class="text-sm text-gray-800 font-semibold mb-1"><%= l.kegiatan %></p>
+            <p class="text-sm text-gray-600 mb-2"><%= l.hasil %></p>
+            <% if (l.kendala) { %>
+              <p class="text-xs text-red-600 bg-red-50 p-2 rounded"><b>Kendala:</b> <%= l.kendala %></p>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="p-8 text-center text-gray-500">Belum ada laporan yang dikirim.</div>
+      <% } %>
+    </div>
+  </div>
+</div>

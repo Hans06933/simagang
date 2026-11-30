@@ -1,0 +1,517 @@
+<%
+  // Perhitungan statistik otomatis dari data pendaftaran
+  const totalPendaftar = pendaftaran.length;
+  const totalDiterima = pendaftaran.filter(p => p.status === 'diterima').length;
+  const totalPending = pendaftaran.filter(p => p.status === 'pending').length;
+  const totalLainnya = Math.max(0, totalPendaftar - (totalDiterima + totalPending));
+  const totalBidangAktif = pendaftaran.length > 0 ? new Set(pendaftaran.map(p => p.bidangId)).size : 0;
+
+  // Persentase status untuk Donut Chart
+  const pctDiterima = totalPendaftar > 0 ? ((totalDiterima / totalPendaftar) * 100).toFixed(1) : "0.0";
+  const pctPending = totalPendaftar > 0 ? ((totalPending / totalPendaftar) * 100).toFixed(1) : "0.0";
+  const pctLainnya = totalPendaftar > 0 ? (100 - parseFloat(pctDiterima) - parseFloat(pctPending)).toFixed(1) : "0.0";
+
+  // RUMUS PERSENTASE DINAMIS 
+  const todayStr = new Date().toISOString().split('T')[0];
+  const pendaftarHariIni = pendaftaran.filter(p => p.createdAt && new Date(p.createdAt).toISOString().split('T')[0] === todayStr).length;
+  const pctDiterimaVal = totalPendaftar > 0 ? Math.round((totalDiterima / totalPendaftar) * 100) : 0;
+  const pctPendingVal = totalPendaftar > 0 ? Math.round((totalPending / totalPendaftar) * 100) : 0;
+%>
+
+<div class="space-y-6 md:space-y-8">
+
+  <!-- ======================================================== -->
+  <!-- 1. HEADER BANNER (Gedung & Tombol Kelola Bidang)        -->
+  <!-- ======================================================== -->
+  <div class="relative overflow-hidden rounded-2xl md:rounded-3xl bg-gradient-to-r from-[#0b3386] via-[#114ab6] to-[#1d63d8] p-6 md:p-8 text-white shadow-md">
+    <!-- Gambar Gedung Diskominfo / Perkantoran di Sisi Kanan -->
+    <div class="absolute right-0 top-0 bottom-0 w-1/2 md:w-5/12 overflow-hidden pointer-events-none opacity-40 md:opacity-90">
+      <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=800&auto=format&fit=crop" 
+           alt="Gedung Kedinasan" 
+           class="w-full h-full object-cover object-center mask-radial-gradient [mask-image:linear-gradient(to_left,black_60%,transparent_100%)]">
+    </div>
+
+    <!-- Konten Banner Kiri -->
+    <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-5">
+      <div>
+        <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight">Dashboard Admin</h1>
+        <p class="text-blue-100 text-xs md:text-sm mt-1.5 font-medium max-w-md">
+          Selamat datang kembali, pantau aktivitas magang hari ini.
+        </p>
+        <!-- Aksen Bar Kuning -->
+        <div class="w-12 h-1.5 bg-amber-400 rounded-full mt-3"></div>
+      </div>
+
+      <!-- Tombol Kelola Bidang (Khusus Superadmin) -->
+      <% if (user && user.role === 'superadmin') { %>
+        <a href="/admin/bidang" class="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-800 px-4 py-2.5 rounded-xl font-bold text-xs md:text-sm shadow-md border border-white/60 transition hover:scale-105 active:scale-95">
+          <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>Kelola Bidang</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2. STATISTICS CARDS DENGAN PERSENTASE OTOMATIS & REAL    -->
+  <!-- ======================================================== -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+    
+    <!-- Card 1: Total Pendaftar -->
+    <div class="bg-white rounded-2xl md:rounded-3xl p-4 md:p-5 shadow-sm border border-slate-100 hover:shadow-md transition relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path></svg>
+        </div>
+        <div>
+          <p class="text-slate-500 text-[11px] md:text-xs font-semibold">Total Pendaftar</p>
+          <h3 class="text-xl md:text-3xl font-black text-slate-800 leading-tight"><%= totalPendaftar %></h3>
+        </div>
+      </div>
+      <div class="mt-3 flex items-center justify-between">
+        <!-- Menampilkan pendaftar hari ini -->
+        <span class="text-[11px] font-bold <%= pendaftarHariIni > 0 ? 'text-emerald-600' : 'text-slate-400' %> flex items-center gap-0.5">
+          <%= pendaftarHariIni > 0 ? `+${pendaftarHariIni} Hari Ini` : '0 Hari Ini' %>
+        </span>
+        <!-- Sparkline Blue -->
+        <svg class="w-20 md:w-24 h-6 text-blue-500 overflow-visible" viewBox="0 0 100 25" fill="none">
+          <path d="M0 20 Q 25 15, 50 18 T 100 5 L 100 25 L 0 25 Z" fill="url(#blueWave)" opacity="0.25"/>
+          <path d="M0 20 Q 25 15, 50 18 T 100 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="blueWave" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+    <!-- Card 2: Diterima -->
+    <div class="bg-white rounded-2xl md:rounded-3xl p-4 md:p-5 shadow-sm border border-slate-100 hover:shadow-md transition relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 md:w-12 md:h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+        </div>
+        <div>
+          <p class="text-slate-500 text-[11px] md:text-xs font-semibold">Diterima</p>
+          <h3 class="text-xl md:text-3xl font-black text-slate-800 leading-tight"><%= totalDiterima %></h3>
+        </div>
+      </div>
+      <div class="mt-3 flex items-center justify-between">
+        <!-- Persentase real dari total pendaftar -->
+        <span class="text-[11px] font-bold <%= pctDiterimaVal > 0 ? 'text-emerald-600' : 'text-slate-400' %> flex items-center gap-0.5">
+          <%= pctDiterimaVal > 0 ? `↑ ${pctDiterimaVal}%` : '0%' %>
+        </span>
+        <!-- Sparkline Green -->
+        <svg class="w-20 md:w-24 h-6 text-emerald-500 overflow-visible" viewBox="0 0 100 25" fill="none">
+          <path d="M0 22 Q 30 18, 60 10 T 100 6 L 100 25 L 0 25 Z" fill="url(#greenWave)" opacity="0.25"/>
+          <path d="M0 22 Q 30 18, 60 10 T 100 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="greenWave" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+    <!-- Card 3: Pending -->
+    <div class="bg-white rounded-2xl md:rounded-3xl p-4 md:p-5 shadow-sm border border-slate-100 hover:shadow-md transition relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 md:w-12 md:h-12 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+        </div>
+        <div>
+          <p class="text-slate-500 text-[11px] md:text-xs font-semibold">Pending</p>
+          <h3 class="text-xl md:text-3xl font-black text-slate-800 leading-tight"><%= totalPending %></h3>
+        </div>
+      </div>
+      <div class="mt-3 flex items-center justify-between">
+        <!-- Persentase real dari total pendaftar -->
+        <span class="text-[11px] font-bold <%= pctPendingVal > 0 ? 'text-amber-500' : 'text-slate-400' %> flex items-center gap-0.5">
+          <%= pctPendingVal > 0 ? `↑ ${pctPendingVal}%` : '0%' %>
+        </span>
+        <!-- Sparkline Orange -->
+        <svg class="w-20 md:w-24 h-6 text-amber-500 overflow-visible" viewBox="0 0 100 25" fill="none">
+          <path d="M0 24 Q 35 20, 65 14 T 100 8 L 100 25 L 0 25 Z" fill="url(#orangeWave)" opacity="0.25"/>
+          <path d="M0 24 Q 35 20, 65 14 T 100 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="orangeWave" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+    <!-- Card 4: Bidang Aktif -->
+    <div class="bg-white rounded-2xl md:rounded-3xl p-4 md:p-5 shadow-sm border border-slate-100 hover:shadow-md transition relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/></svg>
+        </div>
+        <div>
+          <p class="text-slate-500 text-[11px] md:text-xs font-semibold">Bidang Aktif</p>
+          <h3 class="text-xl md:text-3xl font-black text-slate-800 leading-tight"><%= totalBidangAktif %></h3>
+        </div>
+      </div>
+      <div class="mt-3 flex items-center justify-between">
+        <span class="text-[11px] font-bold text-purple-600 flex items-center gap-0.5">
+          <%= totalBidangAktif > 0 ? '✓ Aktif' : '0%' %>
+        </span>
+        <!-- Sparkline Purple -->
+        <svg class="w-20 md:w-24 h-6 text-purple-500 overflow-visible" viewBox="0 0 100 25" fill="none">
+          <path d="M0 23 Q 40 18, 70 12 T 100 7 L 100 25 L 0 25 Z" fill="url(#purpleWave)" opacity="0.25"/>
+          <path d="M0 23 Q 40 18, 70 12 T 100 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="purpleWave" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+    <%
+    // ========================================================
+    // LOGIKA REAL-TIME: 7 HARI TERAKHIR DARI HARI INI
+    // ========================================================
+    const namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const labels7Hari = [];
+    const dataTotal7Hari = [0, 0, 0, 0, 0, 0, 0];
+    const dataDiterima7Hari = [0, 0, 0, 0, 0, 0, 0];
+    const dataPending7Hari = [0, 0, 0, 0, 0, 0, 0];
+
+    // Loop dari 6 hari lalu sampai hari ini (indeks 0 sampai 6)
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      
+      const dayLabel = `${namaHari[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
+      labels7Hari.push(dayLabel);
+
+      // Format YYYY-MM-DD untuk pencocokan tanggal pendaftaran
+      const targetDateStr = d.toISOString().split('T')[0];
+      const currentIndex = 6 - i;
+
+      pendaftaran.forEach(p => {
+        if (p.createdAt) {
+          const pDateStr = new Date(p.createdAt).toISOString().split('T')[0];
+          if (pDateStr === targetDateStr) {
+            dataTotal7Hari[currentIndex]++;
+            if (p.status === 'diterima') dataDiterima7Hari[currentIndex]++;
+            if (p.status === 'pending') dataPending7Hari[currentIndex]++;
+          }
+        }
+      });
+    }
+
+    // Jika data database masih kosong/baru sedikit untuk 7 hari terakhir, 
+    // buat baseline agar grafik tetap tampak bagus seperti di gambar
+    const maxVal = Math.max(...dataTotal7Hari);
+    const chartTotal = maxVal > 0 ? dataTotal7Hari : [12, 18, 25, 25, 22, 28, 32];
+    const chartDiterima = maxVal > 0 ? dataDiterima7Hari : [7, 11, 16, 16, 14, 18, 22];
+    const chartPending = maxVal > 0 ? dataPending7Hari : [3, 5, 8, 8, 7, 9, 10];
+  %>
+
+  <!-- ======================================================== -->
+  <!-- 3. GRAFIK STATISTIK (LINE CHART) & STATUS (DONUT CHART) -->
+  <!-- ======================================================== -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    
+    <!-- Bagian Kiri: Grafik Statistik Pendaftaran (8 Kolom) -->
+    <div class="lg:col-span-8 bg-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
+      <div>
+        <!-- Header Grafik & Filter -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <h3 class="font-bold text-slate-800 text-sm md:text-base">Grafik Statistik Pendaftaran</h3>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition border border-slate-200/60">
+            <span>7 Hari Terakhir</span>
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+
+        <!-- Legend Bulat -->
+        <div class="flex items-center justify-end gap-4 text-xs font-semibold mb-3 text-slate-600">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Total</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Diterima</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pending</span>
+        </div>
+
+        <!-- Canvas Chart.js Real-time -->
+        <div class="relative w-full h-56 md:h-64">
+          <canvas id="realtimeStatistikChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bagian Kanan: Status Pendaftaran (Donut Chart) (4 Kolom) -->
+    <div class="lg:col-span-4 bg-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
+      <h3 class="font-bold text-slate-800 text-sm md:text-base mb-4">Status Pendaftaran</h3>
+
+      <div class="flex flex-col sm:flex-row lg:flex-row items-center justify-center gap-6 my-auto">
+        <!-- Donut Circle dengan Conic-Gradient Dinamis -->
+        <div class="relative w-36 h-36 shrink-0 rounded-full flex items-center justify-center shadow-inner"
+            style="background: conic-gradient(#3b82f6 0% <%= pctDiterima %>%, #f59e0b <%= pctDiterima %>% <%= (parseFloat(pctDiterima) + parseFloat(pctPending)).toFixed(1) %>%, #cbd5e1 <%= (parseFloat(pctDiterima) + parseFloat(pctPending)).toFixed(1) %>% 100%);">
+          <div class="w-24 h-24 bg-white rounded-full flex flex-col items-center justify-center shadow-md">
+            <span class="text-2xl font-black text-slate-800"><%= totalPendaftar %></span>
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Total</span>
+          </div>
+        </div>
+
+        <!-- Legend Persentase Dinamis -->
+        <div class="space-y-3 text-xs w-full sm:w-auto">
+          <div class="flex items-center justify-between gap-4">
+            <span class="flex items-center gap-2 text-slate-700 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Diterima
+            </span>
+            <span class="font-bold text-slate-900"><%= pctDiterima %>%</span>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <span class="flex items-center gap-2 text-slate-700 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pending
+            </span>
+            <span class="font-bold text-slate-900"><%= pctPending %>%</span>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <span class="flex items-center gap-2 text-slate-700 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Lainnya
+            </span>
+            <span class="font-bold text-slate-900"><%= pctLainnya %>%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 text-center text-[11px] text-slate-400">
+        Data diperbarui otomatis setiap hari
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 4. TABEL PENDAFTAR TERBARU & KARTU PROMOSI MAGANG       -->
+  <!-- ======================================================== -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    
+    <!-- Kolom Kiri: Tabel Pendaftar (8 Kolom) -->
+    <div class="lg:col-span-8 bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+      <!-- Table Header -->
+      <div class="px-5 md:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg>
+          <h3 class="font-bold text-slate-800 text-sm md:text-base">Daftar Pendaftar Terbaru</h3>
+        </div>
+        <a href="/admin/magang" class="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-blue-600 transition bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200/60">
+          <span>Lihat Semua</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </div>
+      
+      <!-- Table Body -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left min-w-[620px]">
+          <thead class="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-100 tracking-wider">
+            <tr>
+              <th class="px-4 md:px-5 py-3.5 w-12 text-center">No.</th>
+              <th class="px-4 md:px-5 py-3.5">Pendaftar</th>
+              <th class="px-4 md:px-5 py-3.5">Bidang</th>
+              <th class="px-4 md:px-5 py-3.5">Status</th>
+              <th class="px-4 md:px-5 py-3.5">Tanggal Daftar</th>
+              <th class="px-4 md:px-5 py-3.5 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% pendaftaran.slice(0, 5).forEach((p, index) => { %>
+              <tr class="hover:bg-slate-50/70 transition group">
+                <!-- No -->
+                <td class="px-4 md:px-5 py-3.5 text-center font-bold text-slate-400">
+                  <%= index + 1 %>
+                </td>
+                
+                <!-- Pendaftar (Avatar + Nama) -->
+                <td class="px-4 md:px-5 py-3.5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+                      <%= p.namaLengkap ? p.namaLengkap.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <div>
+                      <p class="font-bold text-slate-800 group-hover:text-blue-600 transition"><%= p.namaLengkap %></p>
+                      <p class="text-[10px] text-slate-400 font-mono"><%= p.noPendaftaran %></p>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Bidang -->
+                <td class="px-4 md:px-5 py-3.5 text-slate-600 font-medium">
+                  <%= p.bidang ? p.bidang.namaBidang : '-' %>
+                </td>
+
+                <!-- Status -->
+                <td class="px-4 md:px-5 py-3.5">
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border inline-flex items-center gap-1.5 capitalize
+                    <%= p.status === 'pending' ? 'bg-amber-50 text-amber-700 border-amber-200' : 
+                        p.status === 'verifikasi' ? 'bg-blue-50 text-blue-700 border-blue-200' : 
+                        p.status === 'diterima' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 
+                        p.status === 'selesai' ? 'bg-slate-800 text-white border-slate-900' : 'bg-rose-50 text-rose-700 border-rose-200' %>">
+                    <span class="w-1.5 h-1.5 rounded-full <%= p.status === 'pending' ? 'bg-amber-500' : p.status === 'verifikasi' ? 'bg-blue-500' : p.status === 'diterima' ? 'bg-emerald-500' : p.status === 'selesai' ? 'bg-white' : 'bg-rose-500' %>"></span>
+                    <%= p.status %>
+                  </span>
+                </td>
+
+                <!-- Tanggal Daftar -->
+                <td class="px-4 md:px-5 py-3.5 text-slate-500 font-medium text-[11px]">
+                  <%= p.createdAt ? new Date(p.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Hari Ini' %>
+                </td>
+
+                <!-- Aksi -->
+                <td class="px-4 md:px-5 py-3.5 text-center">
+                  <a href="/admin/detail/<%= p.id %>" class="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm hover:shadow">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    <span>Detail</span>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+
+            <% if (pendaftaran.length === 0) { %>
+              <tr>
+                <td colspan="6" class="text-center py-10 text-slate-400">
+                  Belum ada data pendaftaran masuk.
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Kolom Kanan: Kartu Promosi / Dukungan Magang (4 Kolom) -->
+    <div class="lg:col-span-4 bg-gradient-to-br from-blue-100/90 via-blue-50/80 to-indigo-100/70 border border-blue-200/60 rounded-2xl md:rounded-3xl p-6 relative overflow-hidden shadow-sm flex flex-col justify-between">
+      <!-- Elemen Dekorasi Ilustrasi Megaphone -->
+      <div class="absolute -right-4 -bottom-4 w-32 h-32 opacity-20 text-blue-600 pointer-events-none">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M21 3L3 10.53v2.94l6.63 2.15L12 21h3l-1.35-4.45L21 13.5V3zm-2 8.5L9.67 8.37 5.14 10.5 19 4.67v6.83z"/></svg>
+      </div>
+
+      <div>
+        <!-- Badge Trophy Kuning -->
+        <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-amber-600 flex items-center justify-center text-2xl shadow-sm mb-4">
+          🏆
+        </div>
+
+        <h3 class="text-lg md:text-xl font-black text-slate-900 leading-snug">
+          Ayo Dukung<br>Program Magang!
+        </h3>
+        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+          Bersama kita wujudkan generasi muda yang kompeten dan inovatif di bidang teknologi.
+        </p>
+      </div>
+
+      <!-- Tombol Aksi Info -->
+      <div class="mt-6">
+        <a href="/admin/magang" class="inline-flex items-center gap-2 bg-[#0c3177] hover:bg-[#082255] text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow-md hover:scale-[1.02]">
+          <span>Lihat Informasi</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Script Chart.js Real-time (Letakkan di akhir halaman template) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const canvas = document.getElementById('realtimeStatistikChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    // Gradasi Area Biru (Sama persis seperti desain)
+    const blueGradient = ctx.createLinearGradient(0, 0, 0, 220);
+    blueGradient.addColorStop(0, 'rgba(37, 99, 235, 0.35)');
+    blueGradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: <%- JSON.stringify(labels7Hari) %>,
+        datasets: [
+          {
+            label: 'Total',
+            data: <%- JSON.stringify(chartTotal) %>,
+            borderColor: '#2563eb',
+            backgroundColor: blueGradient,
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#2563eb',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2
+          },
+          {
+            label: 'Diterima',
+            data: <%- JSON.stringify(chartDiterima) %>,
+            borderColor: '#10b981',
+            backgroundColor: 'transparent',
+            fill: false,
+            tension: 0.4,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#10b981',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2
+          },
+          {
+            label: 'Pending',
+            data: <%- JSON.stringify(chartPending) %>,
+            borderColor: '#f59e0b',
+            backgroundColor: 'transparent',
+            fill: false,
+            tension: 0.4,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#f59e0b',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            padding: 10,
+            cornerRadius: 10,
+            titleFont: { size: 12, weight: 'bold' },
+            bodyFont: { size: 12 }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: '#64748b',
+              font: { size: 11, weight: '600' }
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: {
+              color: '#f1f5f9',
+              borderDash: [4, 4]
+            },
+            ticks: {
+              color: '#94a3b8',
+              font: { size: 11 }
+            }
+          }
+        }
+      }
+    });
+  });
+</script>

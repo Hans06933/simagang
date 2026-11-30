@@ -1,0 +1,178 @@
+<div class="px-4 pt-24 pb-12 md:pt-28">
+  <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden border border-gray-100">
+    
+    <!-- Header Form -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-700 p-8 text-white relative">
+      <div class="relative z-10">
+        <h1 class="text-3xl font-extrabold mb-2">Formulir Pendaftaran Magang</h1>
+        <p class="text-blue-100 text-sm">Lengkapi data diri Anda dengan benar. Pastikan email yang dimasukkan aktif.</p>
+      </div>
+      <!-- Ornamen Background -->
+      <div class="absolute top-0 right-0 opacity-10">
+        <svg width="200" height="200" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+      </div>
+    </div>
+
+    <div class="p-8 md:p-10">
+      <!-- Tampilan Error -->
+      <% if (errors.length) { %>
+        <div class="bg-red-50 text-red-700 p-5 rounded-xl mb-8 border-l-4 border-red-500 shadow-sm">
+          <p class="font-bold mb-2 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            Mohon perbaiki data berikut:
+          </p>
+          <ul class="list-disc ml-7 space-y-1 font-medium text-sm">
+            <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form action="/pendaftaran" method="POST" enctype="multipart/form-data" class="space-y-8">
+        
+        <!-- BAGIAN 1: DATA DIRI -->
+        <div>
+          <div class="flex items-center gap-3 mb-5 border-b border-gray-200 pb-3">
+            <span class="bg-blue-100 text-blue-700 p-2 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </span>
+            <h2 class="text-xl font-bold text-gray-800">A. Data Diri</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Nama Lengkap Sesuai KTP</label>
+              <input name="namaLengkap" value="<%= old.namaLengkap || '' %>" placeholder="Masukkan nama lengkap" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">NIK (16 Digit)</label>
+              <input name="nik" value="<%= old.nik || '' %>" pattern="\d{16}" placeholder="Contoh: 3603001234567890" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email Aktif</label>
+              <input type="email" name="email" value="<%= old.email || '' %>" placeholder="nama@email.com" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+              <p class="text-[11px] text-gray-500 mt-1">Email ini akan digunakan sebagai username login Anda.</p>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Nomor WhatsApp / HP</label>
+              <input name="noHp" value="<%= old.noHp || '' %>" pattern="08\d{8,11}" placeholder="08xxxxxxxxxx" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 2: DATA AKADEMIK -->
+        <div>
+          <div class="flex items-center gap-3 mb-5 border-b border-gray-200 pb-3">
+            <span class="bg-green-100 text-green-700 p-2 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            </span>
+            <h2 class="text-xl font-bold text-gray-800">B. Data Akademik & Magang</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Nomor Induk Mahasiswa / Siswa (NIM/NIS)</label>
+              <input name="npm" value="<%= old.npm || '' %>" placeholder="Masukkan NIM/NIS" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Semester Saat Ini</label>
+              <input type="number" name="semester" min="1" max="14" value="<%= old.semester || '' %>" placeholder="Contoh: 5" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Asal Kampus / Sekolah</label>
+              <input name="kampus" value="<%= old.kampus || '' %>" placeholder="Nama Universitas / Sekolah" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Jurusan / Program Studi</label>
+              <input name="jurusan" value="<%= old.jurusan || '' %>" placeholder="Contoh: Teknik Informatika" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Pilihan Bidang Magang</label>
+              <select name="bidangId" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+                <option value="">-- Pilih Bidang Magang --</option>
+                <% bidang.forEach(b => { const sisa = b.kuotaTotal - b.kuotaTerisi; %>
+                  <option value="<%= b.id %>" <%= sisa <= 0 ? 'disabled' : '' %> <%= old.bidangId == b.id ? 'selected' : '' %>>
+                    <%= b.namaBidang %> (Sisa Kuota: <%= sisa %>)
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Tgl Mulai</label>
+                <input type="date" name="tanggalMulai" value="<%= old.tanggalMulai || '' %>" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Tgl Selesai</label>
+                <input type="date" name="tanggalSelesai" value="<%= old.tanggalSelesai || '' %>" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 transition" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 3: BERKAS PENDUKUNG -->
+        <div>
+          <div class="flex items-center gap-3 mb-5 border-b border-gray-200 pb-3">
+            <span class="bg-orange-100 text-orange-700 p-2 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </span>
+            <h2 class="text-xl font-bold text-gray-800">C. Unggah Berkas Pendukung</h2>
+          </div>
+          
+          <div class="bg-blue-50/50 p-6 rounded-2xl border border-blue-100 space-y-5">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5 flex justify-between">
+                <span>Curriculum Vitae (CV)</span>
+                <span class="text-red-500 text-xs font-normal">*Wajib</span>
+              </label>
+              <input type="file" name="fileCv" accept=".pdf" class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:transition file:cursor-pointer bg-white border border-gray-200 rounded-xl" required>
+              <p class="text-[11px] text-gray-500 mt-1">Format PDF, Maksimal 2MB.</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5 flex justify-between">
+                <span>Surat Pengantar Kampus</span>
+                <span class="text-red-500 text-xs font-normal">*Wajib</span>
+              </label>
+              <input type="file" name="fileSuratPengantar" accept=".pdf" class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:transition file:cursor-pointer bg-white border border-gray-200 rounded-xl" required>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5 flex justify-between">
+                <span>Transkrip Nilai (Opsional)</span>
+                <span class="text-gray-400 text-xs font-normal">Boleh dikosongkan</span>
+              </label>
+              <input type="file" name="fileTranskrip" accept=".pdf" class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-gray-600 file:text-white hover:file:bg-gray-700 file:transition file:cursor-pointer bg-white border border-gray-200 rounded-xl">
+            </div>
+          </div>
+        </div>
+
+        <!-- TOMBOL SUBMIT -->
+        <div class="pt-5 border-t border-gray-200">
+            <div class="flex justify-center">
+                <button
+                    type="submit"
+                    class="w-full max-w-xs md:max-w-sm bg-blue-700 text-white px-5 py-3 rounded-xl font-bold text-sm md:text-base hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 transition shadow-md flex justify-center items-center gap-2">
+
+                    <svg class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+
+                    Kirim Pendaftaran Magang
+                </button>
+            </div>
+
+            <p class="text-center text-xs text-gray-500 mt-3 px-2">
+                Dengan mengirim formulir ini, Anda menyatakan bahwa data yang diisi adalah benar.
+            </p>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

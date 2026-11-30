@@ -1,0 +1,61 @@
+<div class="mb-8">
+  <h1 class="text-2xl font-bold text-gray-800">Riwayat & Sertifikat Magang</h1>
+  <p class="text-gray-500 text-sm mt-1">Daftar peserta magang aktif dan yang sudah selesai.</p>
+</div>
+
+<div class="bg-white shadow-sm rounded-2xl border border-gray-100 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-gray-50 text-gray-500 uppercase text-xs font-bold border-b border-gray-100">
+        <tr>
+          <th class="px-6 py-4">Nama Peserta</th>
+          <th class="px-6 py-4">Kampus</th>
+          <th class="px-6 py-4">Periode Magang</th>
+          <th class="px-6 py-4">Status</th>
+          <th class="px-6 py-4 text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        <% pendaftaran.forEach(p => { %>
+          <tr class="hover:bg-blue-50/30 transition">
+            <td class="px-6 py-4">
+              <p class="font-bold text-gray-800"><%= p.namaLengkap %></p>
+              <p class="text-xs text-gray-500"><%= p.noPendaftaran %></p>
+            </td>
+            <td class="px-6 py-4 text-gray-600"><%= p.kampus %></td>
+            <td class="px-6 py-4 text-gray-600 text-xs">
+              <%= new Date(p.tanggalMulai).toLocaleDateString('id-ID') %> - <br>
+              <%= new Date(p.tanggalSelesai).toLocaleDateString('id-ID') %>
+            </td>
+            <td class="px-6 py-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider
+                <%= p.status === 'diterima' ? 'bg-blue-100 text-blue-700' : 
+                    p.status === 'selesai' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' %>">
+                <%= p.status %>
+              </span>
+            </td>
+            <td class="px-6 py-4 text-center space-x-2">
+              <% if (p.status === 'diterima') { %>
+                <!-- Form untuk menyelesaikan magang -->
+                <form action="/admin/selesaikan/<%= p.id %>" method="POST" class="inline" onsubmit="return confirm('Yakin menyelesaikan magang peserta ini? Kuota akan bertambah otomatis.');">
+                  <button type="submit" class="bg-green-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-green-700 transition shadow-sm">
+                    Selesaikan Magang
+                  </button>
+                </form>
+              <% } else if (p.status === 'selesai') { %>
+                <!-- Tautan ke halaman sertifikat -->
+                <a href="/sertifikat/<%= p.noPendaftaran %>" target="_blank" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 transition shadow-sm inline-flex items-center gap-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                  Lihat Sertifikat
+                </a>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+        <% if(pendaftaran.length === 0) { %>
+          <tr><td colspan="5" class="text-center py-10 text-gray-500">Belum ada peserta magang.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

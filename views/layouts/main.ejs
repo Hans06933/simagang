@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | SIMAGANG Diskominfo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 px-6 py-3 flex justify-between items-center bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100"> 
+    <!-- KIRI: Logo & Teks -->
+    <div class="flex items-center gap-3">
+      <img src="/uploads/logo-diskominfo-tangerang.jpg" alt="Logo Diskominfo" class="h-10 md:h-12 w-auto object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logo_Kabupaten_Tangerang.png/120px-Logo_Kabupaten_Tangerang.png'">
+      <div class="flex flex-col border-l border-gray-300 pl-3">
+        <a href="/" class="flex items-center gap-2">
+          <h1 class="font-extrabold text-lg md:text-2xl text-blue-900 tracking-tight leading-none">SIMAGANG</h1>
+        </a>
+        <p class="text-[9px] md:text-[11px] text-gray-600 font-medium mt-1">Sistem Informasi Magang</p>
+      </div>
+    </div>
+
+    <!-- TENGAH: Menu Navigasi (Sembunyi di HP) -->
+    <div class="hidden md:flex items-center space-x-6 text-sm font-semibold text-gray-700">
+      <a href="/" class="hover:text-blue-700 transition">Beranda</a>
+      <a href="#kuota" class="hover:text-blue-700 transition">Kuota Bidang</a>
+      <a href="#alur" class="hover:text-blue-700 transition">Alur Layanan</a>
+      <a href="#formulir" class="hover:text-blue-700 transition">Formulir Pengajuan</a>
+    </div>
+
+    <!-- KANAN: Tombol Login & Hamburger (Khusus HP) -->
+    <div class="flex items-center space-x-2 md:space-x-3 relative">
+      <% if (user) { %>
+        <!-- (Kode tombol saat login sama seperti sebelumnya) -->
+        <a href="/<%= user.role === 'peserta' ? 'peserta' : 'admin' %>" class="hidden md:inline-block bg-blue-600 text-white px-4 py-2 rounded-full font-bold text-sm hover:bg-blue-700 transition shadow">Dashboard</a>
+        <form action="/logout" method="POST" class="inline">
+          <button class="bg-red-500 text-white px-3 py-1.5 md:px-5 md:py-2 rounded-full font-bold text-xs md:text-sm hover:bg-red-600 transition shadow">Logout</button>
+        </form>
+      <% } else { %>
+        <a href="/login" class="border border-blue-600 bg-white text-blue-700 px-4 py-1.5 md:px-6 md:py-2 rounded-full font-bold text-xs md:text-sm hover:bg-blue-50 transition flex items-center gap-1 md:gap-2">
+          <svg class="w-3 h-3 md:w-4 md:h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+          Login
+        </a>
+      <% } %>
+
+      <!-- Tombol Hamburger (Hanya Muncul di HP) -->
+      <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden text-gray-700 hover:text-blue-700 focus:outline-none p-1.5 rounded-lg transition">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+
+      <!-- Dropdown Menu Khusus HP -->
+      <div id="mobile-menu" class="hidden md:hidden absolute right-0 top-full mt-2 w-60 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden py-1 font-semibold text-sm text-gray-700">
+        <a href="/" class="mobile-menu-link block px-4 py-2.5 hover:bg-blue-50 hover:text-blue-700 transition border-b border-gray-50">Beranda</a>
+        <a href="#kuota" class="mobile-menu-link block px-4 py-2.5 hover:bg-blue-50 hover:text-blue-700 transition border-b border-gray-50">Kuota Bidang</a>
+        <a href="#alur" class="mobile-menu-link block px-4 py-2.5 hover:bg-blue-50 hover:text-blue-700 transition border-b border-gray-50">Alur Layanan</a>
+        <a href="#formulir" class="mobile-menu-link block px-4 py-2.5 hover:bg-blue-50 hover:text-blue-700 transition">Formulir Pengajuan</a>
+        
+        <% if (user) { %>
+          <a href="/<%= user.role === 'peserta' ? 'peserta' : 'admin' %>" class="mobile-menu-link block px-4 py-2.5 bg-blue-50 text-blue-700 font-bold border-t border-gray-100">Buka Dashboard</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mx-auto px-4 mt-24 absolute w-full left-0 right-0 z-40 pointer-events-none">
+    <% if (success.length) { %>
+      <div class="bg-green-100 border-l-4 border-green-600 text-green-800 p-4 rounded shadow-sm max-w-4xl mx-auto pointer-events-auto"><%= success[0] %></div>
+    <% } %>
+    <% if (error.length) { %>
+      <div class="bg-red-100 border-l-4 border-red-600 text-red-800 p-4 rounded shadow-sm max-w-4xl mx-auto pointer-events-auto"><%= error[0] %></div>
+    <% } %>
+  </div>
+
+  <main class="flex-grow">
+    <%- body %>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#0f172a] text-white py-5 mt-auto border-t-4 border-blue-600">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+      
+      <!-- Baris 1 (Mobile) / Bagian Kiri & Tengah (Laptop) -->
+      <div class="w-full md:w-auto md:flex-1 flex items-center justify-between md:justify-start gap-3">
+        <!-- Logo & Nama Instansi -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <img src="/uploads/logo-diskominfo-tangerang.jpg" alt="Logo Kominfo" class="h-9 md:h-10 w-auto object-contain bg-white rounded p-0.5 md:bg-transparent md:p-0" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logo_Kabupaten_Tangerang.png/120px-Logo_Kabupaten_Tangerang.png'">
+          <div class="leading-tight">
+            <h4 class="font-bold text-xs md:text-sm text-white">Diskominfo</h4>
+            <p class="text-[11px] md:text-xs text-gray-400">Kabupaten Tangerang</p>
+          </div>
+        </div>
+
+        <!-- Slogan -->
+        <div class="text-right md:text-center text-[11px] sm:text-xs md:text-sm text-gray-300 italic md:mx-auto">
+          "Berinovasi, Berkolaborasi, dan Melayani"
+        </div>
+      </div>
+
+      <!-- Baris 2 (Mobile) / Bagian Kanan (Laptop) -->
+      <div class="w-full md:w-auto flex items-center justify-between md:justify-end gap-3 md:gap-5 pt-1 md:pt-0">
+        <!-- Ikon Sosial Media -->
+        <div class="flex items-center gap-4">
+          
+          <!-- YouTube -->
+          <a href="https://www.youtube.com/@diskominfotangerangkab" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-red-600 transition-colors duration-300 transform hover:scale-110">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/diskominfotangerangkab" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-pink-500 transition-colors duration-300 transform hover:scale-110">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </a>
+
+          <!-- Facebook -->
+          <a href="https://www.facebook.com/diskominfotangerangkab" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-blue-500 transition-colors duration-300 transform hover:scale-110">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          
+          <!-- Garis Pemisah -->
+          <div class="h-6 w-px bg-gray-600 mx-1 md:mx-2"></div>
+          
+          <!-- Website Link -->
+          <a href="https://diskominfo.tangerangkab.go.id" target="_blank" rel="noopener noreferrer" class="text-xs md:text-sm text-gray-300 hover:text-white transition-colors duration-300">
+            diskominfo.tangerangkab.go.id
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script untuk Toggle Dropdown Menu HP -->
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      const menuLinks = document.querySelectorAll('.mobile-menu-link');
+
+      if (!menuBtn || !menu) return;
+
+      function closeMenu() {
+        menu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+        const isExpanded = !menu.classList.contains('hidden');
+        menuBtn.setAttribute('aria-expanded', String(isExpanded));
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!menu.classList.contains('hidden') && !menu.contains(e.target) && !menuBtn.contains(e.target)) {
+          closeMenu();
+        }
+      });
+
+      menuLinks.forEach(function (link) {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+          closeMenu();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 768 && !menu.classList.contains('hidden')) {
+          closeMenu();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
