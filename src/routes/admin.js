@@ -200,10 +200,40 @@ router.get('/laporan', isAdmin, async (req, res, next) => {
       });
     }
 
+    // === TAMBAHAN BARU: HITUNG TREN PENDAFTARAN 6 BULAN TERAKHIR ===
+    const trendData = [];
+    const trendLabels = [];
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date();
+      d.setMonth(d.getMonth() - i);
+      const month = d.getMonth();
+      const year = d.getFullYear();
+      
+      // Label (Contoh: "Nov 2026")
+      trendLabels.push(`${monthNames[month]} ${year}`);
+      
+      // Hitung pendaftar di bulan tersebut
+      const count = await prisma.pendaftaran.count({
+        where: {
+          ...whereClause, // Tetap gunakan filter bidang jika admin bidang
+          createdAt: {
+            gte: new Date(year, month, 1),
+            lt: new Date(year, month + 1, 1)
+          }
+        }
+      });
+      trendData.push(count);
+    }
+    // ==============================================================
+
     res.render('admin/laporan', { 
       title: 'Laporan Pengumuman', 
       stats, 
-      bidangStats, // Pastikan variabel ini dikirim ke view
+      bidangStats, 
+      trendLabels, // <-- Kirim label bulan ke view
+      trendData,   // <-- Kirim jumlah pendaftar ke view
       layout: 'layouts/admin' 
     });
   } catch (err) {
@@ -604,6 +634,54 @@ router.post('/laporan/:laporanId/nilai-paraf', isAdmin, async (req, res, next) =
     return res.redirect(
       targetPendaftaranId ? `/admin/detail/${targetPendaftaranId}` : '/admin'
     );
+  } catch (err) {
+    next(err);
+  }
+});
+
+// === RUTE CETAK LAPORAN (KERTAS RESMI) ===
+router.get('/cetak-laporan', isAdmin, async (req, res, next) => {
+  try {
+    const user = req.session.user;
+    const whereClause = user.role === 'superadmin' ? {} : { bidangId: user.bidangId };
+
+    const pendaftaran = await prisma.pendaftaran.findMany({ 
+      where: whereClause,
+      include: { bidang: true }
+    });
+
+    const stats = {
+      total: pendaftaran.length,
+      diterima: pendaftaran.filter((p) => p.status === 'diterima').length,
+      ditolak: pendaftaran.filter((p) => p.status === 'ditolak').length,
+      pending: pendaftaran.filter((p) => p.status === 'pending' || p.status === 'verifikasi').length,
+    };
+
+    let bidangStats = [];
+    if (user.role === 'superadmin') {
+      const semuaBidang = await prisma.bidang.findMany();
+      bidangStats = semuaBidang.map(b => {
+        const pendaftarBidang = pendaftaran.filter(p => p.bidangId === b.id);
+        return {
+          nama: b.namaBidang,
+          total: pendaftarBidang.length,
+          diterima: pendaftarBidang.filter(p => p.status === 'diterima').length,
+          pending: pendaftarBidang.filter(p => p.status === 'pending' || p.status === 'verifikasi').length,
+          ditolak: pendaftarBidang.filter(p => p.status === 'ditolak').length,
+          kuota: b.kuotaTotal,
+          terisi: b.kuotaTerisi
+        };
+      });
+    }
+
+    // Render ke file 'cetak-laporan.ejs' TANPA layout admin
+    res.render('admin/cetak-laporan', { 
+      title: 'Cetak Laporan', 
+      stats, 
+      bidangStats, 
+      user: req.session.user,
+      layout: false // <-- PENTING: Tidak pakai sidebar admin
+    });
   } catch (err) {
     next(err);
   }

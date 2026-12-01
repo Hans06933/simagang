@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laporan Rekapitulasi - SIMAGANG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Times New Roman', Times, serif; background-color: #525659; margin: 0; padding: 20px; }
+    
+    /* Pengaturan Kertas A4 */
+    @page { 
+      size: A4 portrait; 
+      margin: 1cm 1.5cm; /* Margin kiri-kanan 1.5cm, atas-bawah 1cm */
+    }
+    
+    /* Desain kertas di layar */
+    .a4-paper {
+      width: 21cm;
+      min-height: 29.7cm;
+      padding: 1.5cm;
+      margin: 0 auto;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    /* Pengaturan saat diprint */
+    @media print {
+      body { background-color: white; padding: 0; margin: 0; }
+      .a4-paper { 
+        width: 100%; 
+        min-height: auto; 
+        padding: 0; 
+        box-shadow: none; 
+        margin: 0; 
+      }
+      .no-print { display: none !important; }
+      
+      /* Pastikan warna background tabel tercetak */
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      
+      /* Mencegah tabel terpotong di tengah */
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tombol Aksi (Hanya tampil di layar, hilang saat diprint) -->
+  <div class="no-print fixed top-4 right-4 flex gap-3 z-50">
+    <a href="/admin/laporan" class="px-5 py-2.5 bg-gray-600 text-white rounded-lg text-sm font-bold shadow-lg hover:bg-gray-700 transition">Batal</a>
+    <button onclick="window.print()" class="px-5 py-2.5 bg-blue-700 text-white rounded-lg text-sm font-bold shadow-lg hover:bg-blue-800 transition flex items-center gap-2">
+      🖨️ Cetak / Simpan PDF
+    </button>
+  </div>
+
+  <!-- Kertas A4 -->
+  <div class="a4-paper text-black">
+    
+    <!-- KOP SURAT -->
+    <div class="border-b-4 border-black pb-3 mb-5 flex items-center gap-5">
+      <img src="/uploads/logo-diskominfo-tangerang.jpg" alt="Logo" class="w-20 h-20 object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logo_Kabupaten_Tangerang.png/120px-Logo_Kabupaten_Tangerang.png'">
+      <div class="text-center flex-1">
+        <h1 class="text-lg font-bold uppercase tracking-wide">Pemerintah Kabupaten Tangerang</h1>
+        <h2 class="text-xl font-extrabold uppercase">Dinas Komunikasi dan Informatika</h2>
+        <p class="text-[11px] mt-1">Jalan Lingkar Selatan, Tigaraksa, Kabupaten Tangerang, Banten 15720</p>
+        <p class="text-[11px]">Website: diskominfo.tangerangkab.go.id</p>
+      </div>
+    </div>
+
+    <!-- JUDUL LAPORAN -->
+    <div class="text-center mb-5">
+      <h3 class="text-base font-bold underline uppercase">Laporan Rekapitulasi Program Magang</h3>
+      <p class="text-sm">Periode: <%= new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) %></p>
+    </div>
+
+    <!-- RINGKASAN STATISTIK -->
+    <div class="mb-5">
+      <h4 class="font-bold text-sm mb-1.5">A. Ringkasan Statistik</h4>
+      <table class="w-full border-collapse border border-black text-[13px]">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="border border-black px-3 py-1.5 text-left">Keterangan</th>
+            <th class="border border-black px-3 py-1.5 text-center w-32">Jumlah</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="border border-black px-3 py-1.5">Total Pendaftar</td>
+            <td class="border border-black px-3 py-1.5 text-center font-bold"><%= stats.total %></td>
+          </tr>
+          <tr>
+            <td class="border border-black px-3 py-1.5">Diterima</td>
+            <td class="border border-black px-3 py-1.5 text-center font-bold"><%= stats.diterima %></td>
+          </tr>
+          <tr>
+            <td class="border border-black px-3 py-1.5">Dalam Proses</td>
+            <td class="border border-black px-3 py-1.5 text-center font-bold"><%= stats.pending %></td>
+          </tr>
+          <tr>
+            <td class="border border-black px-3 py-1.5">Ditolak</td>
+            <td class="border border-black px-3 py-1.5 text-center font-bold"><%= stats.ditolak %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- REKAP PER BIDANG -->
+    <% if (bidangStats && bidangStats.length > 0) { %>
+    <div class="mb-6">
+      <h4 class="font-bold text-sm mb-1.5">B. Rekapitulasi per Bidang</h4>
+      <table class="w-full border-collapse border border-black text-[13px]">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="border border-black px-2 py-1.5 text-center w-10">No</th>
+            <th class="border border-black px-2 py-1.5 text-left">Nama Bidang</th>
+            <th class="border border-black px-2 py-1.5 text-center">Pendaftar</th>
+            <th class="border border-black px-2 py-1.5 text-center">Diterima</th>
+            <th class="border border-black px-2 py-1.5 text-center">Proses</th>
+            <th class="border border-black px-2 py-1.5 text-center">Ditolak</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bidangStats.forEach((b, index) => { %>
+            <tr>
+              <td class="border border-black px-2 py-1.5 text-center"><%= index + 1 %></td>
+              <td class="border border-black px-2 py-1.5"><%= b.nama %></td>
+              <td class="border border-black px-2 py-1.5 text-center"><%= b.total %></td>
+              <td class="border border-black px-2 py-1.5 text-center"><%= b.diterima %></td>
+              <td class="border border-black px-2 py-1.5 text-center"><%= b.pending %></td>
+              <td class="border border-black px-2 py-1.5 text-center"><%= b.ditolak %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+
+    <!-- TANDA TANGAN -->
+    <!-- Margin top dikurangi dari mt-16 menjadi mt-8 agar tidak terdorong ke halaman 2 -->
+    <div class="mt-8 flex justify-end">
+      <div class="text-center text-[13px]">
+        <p class="mb-1">Tangerang, <%= new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
+        <p class="mb-16">Kepala Dinas Komunikasi dan Informatika</p>
+        <p class="font-bold underline">DIYAN MAYANG SARI, S.STP. M.Si</p>
+        <p>NIP. 197XXXXXXXXXXXXXXX</p>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

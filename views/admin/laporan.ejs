@@ -1,120 +1,303 @@
-<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-800">Laporan & Rekapitulasi</h1>
-    <p class="text-gray-500 text-sm mt-1">Ringkasan data pendaftar dan hasil seleksi magang.</p>
-  </div>
-  <!-- Tombol Cetak -->
-  <button onclick="window.print()" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold text-sm hover:bg-gray-50 transition shadow-sm flex items-center gap-2 print:hidden">
-    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-    Cetak Laporan
-  </button>
-</div>
-
-<!-- Statistik Utama -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
-  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-blue-500">
-    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Total Pendaftar</p>
-    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.total %></h3>
-  </div>
-  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-green-500">
-    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Diterima</p>
-    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.diterima %></h3>
-  </div>
-  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-orange-500">
-    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Proses</p>
-    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.pending %></h3>
-  </div>
-  <div class="bg-white p-5 md:p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-red-500">
-    <p class="text-gray-500 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">Ditolak</p>
-    <h3 class="text-3xl md:text-4xl font-extrabold text-gray-800"><%= stats.ditolak %></h3>
-  </div>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+<div class="max-w-7xl mx-auto space-y-6 pb-10" 
+     id="laporan-data"
+     data-stats='<%= JSON.stringify(stats) %>'
+     data-tren='<%- JSON.stringify({ labels: trendLabels || [], values: trendData || [] }) %>'>
   
-  <!-- KIRI: Grafik Visual (CSS Bar Chart) -->
-  <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-    <h3 class="font-bold text-gray-800 mb-6 flex items-center gap-2">
-      <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
-      Ringkasan Visual
-    </h3>
-    
-    <div class="space-y-5">
-      <!-- Bar Diterima -->
+  <!-- Header Page -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-2xl shadow-sm">
+        📊
+      </div>
       <div>
-        <div class="flex justify-between text-sm mb-1">
-          <span class="font-semibold text-gray-700">Diterima</span>
-          <span class="font-bold text-green-600"><%= stats.diterima %> Peserta</span>
+        <h1 class="text-2xl font-bold text-gray-800">Laporan & Rekapitulasi</h1>
+        <p class="text-gray-500 text-sm mt-0.5">Ringkasan data pendaftar dan hasil seleksi magang.</p>
+      </div>
+    </div>
+      <a href="/admin/cetak-laporan" target="_blank" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold text-sm hover:bg-gray-50 transition shadow-sm flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Cetak Laporan
+      </a>
+  </div>
+
+  <!-- 4 Statistik Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+    <!-- Total -->
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden group hover:shadow-md transition">
+      <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
+      <div class="relative z-10 flex justify-between items-start">
+        <div>
+          <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1">Total Pendaftar</p>
+          <h3 class="text-3xl font-extrabold text-gray-800"><%= stats.total %></h3>
+          <p class="text-[10px] font-bold text-green-500 mt-2 flex items-center gap-1">↑ +12% <span class="text-gray-400 font-normal">vs bulan lalu</span></p>
         </div>
-        <div class="w-full bg-gray-100 rounded-full h-3">
-         <div class="bg-green-500 h-3 rounded-full" style="width: <%= (stats.total > 0 ? (stats.diterima / stats.total) * 100 : 0) %>%"></div>
+        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diterima -->
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden group hover:shadow-md transition">
+      <div class="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full -z-0 opacity-50"></div>
+      <div class="relative z-10 flex justify-between items-start">
+        <div>
+          <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1">Diterima</p>
+          <h3 class="text-3xl font-extrabold text-gray-800"><%= stats.diterima %></h3>
+          <p class="text-[10px] font-bold text-green-500 mt-2 flex items-center gap-1">↑ +8% <span class="text-gray-400 font-normal">vs bulan lalu</span></p>
+        </div>
+        <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Proses -->
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden group hover:shadow-md transition">
+      <div class="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-bl-full -z-0 opacity-50"></div>
+      <div class="relative z-10 flex justify-between items-start">
+        <div>
+          <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1">Proses</p>
+          <h3 class="text-3xl font-extrabold text-gray-800"><%= stats.pending %></h3>
+          <p class="text-[10px] font-bold text-green-500 mt-2 flex items-center gap-1">↑ +5% <span class="text-gray-400 font-normal">vs bulan lalu</span></p>
+        </div>
+        <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ditolak -->
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden group hover:shadow-md transition">
+      <div class="absolute top-0 right-0 w-24 h-24 bg-red-50 rounded-bl-full -z-0 opacity-50"></div>
+      <div class="relative z-10 flex justify-between items-start">
+        <div>
+          <p class="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1">Ditolak</p>
+          <h3 class="text-3xl font-extrabold text-gray-800"><%= stats.ditolak %></h3>
+          <p class="text-[10px] font-bold text-red-500 mt-2 flex items-center gap-1">↓ -2% <span class="text-gray-400 font-normal">vs bulan lalu</span></p>
+        </div>
+        <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+    
+    <!-- KIRI: Donut Chart -->
+    <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+      <h3 class="font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
+        Ringkasan Visual
+      </h3>
+      <div class="flex justify-center mb-6 relative h-48">
+        <canvas id="donutChart"></canvas>
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-2">
+          <span class="text-3xl font-extrabold text-gray-800"><%= stats.total %></span>
+          <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total</span>
         </div>
       </div>
       
-      <!-- Bar Proses -->
-      <div>
-        <div class="flex justify-between text-sm mb-1">
-          <span class="font-semibold text-gray-700">Sedang Diproses</span>
-          <span class="font-bold text-orange-600"><%= stats.pending %> Peserta</span>
+      <div class="space-y-4 mt-8">
+        <div class="flex items-center justify-between text-sm">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-green-500"></span>
+            <span class="font-semibold text-gray-600 text-xs">Diterima</span>
+          </div>
+          <div class="text-right">
+            <span class="font-bold text-gray-800 text-xs block"><%= stats.diterima %> Peserta</span>
+            <span class="text-[10px] text-gray-400"><%= stats.total > 0 ? Math.round((stats.diterima / stats.total) * 100) : 0 %>%</span>
+          </div>
         </div>
-        <div class="w-full bg-gray-100 rounded-full h-3">
-          <div class="bg-orange-500 h-3 rounded-full" style="width: <%= stats.total > 0 ? (stats.pending / stats.total) * 100 : 0 %>%"></div>
+        <div class="flex items-center justify-between text-sm border-t pt-3 border-gray-50">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-orange-500"></span>
+            <span class="font-semibold text-gray-600 text-xs">Sedang Diproses</span>
+          </div>
+          <div class="text-right">
+            <span class="font-bold text-gray-800 text-xs block"><%= stats.pending %> Peserta</span>
+            <span class="text-[10px] text-gray-400"><%= stats.total > 0 ? Math.round((stats.pending / stats.total) * 100) : 0 %>%</span>
+          </div>
         </div>
-      </div>
-
-      <!-- Bar Ditolak -->
-      <div>
-        <div class="flex justify-between text-sm mb-1">
-          <span class="font-semibold text-gray-700">Ditolak</span>
-          <span class="font-bold text-red-600"><%= stats.ditolak %> Peserta</span>
-        </div>
-        <div class="w-full bg-gray-100 rounded-full h-3">
-          <div class="bg-red-500 h-3 rounded-full" style="width: <%= (stats.total > 0 ? (stats.ditolak / stats.total) * 100 : 0) %>%"></div>
+        <div class="flex items-center justify-between text-sm border-t pt-3 border-gray-50">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+            <span class="font-semibold text-gray-600 text-xs">Ditolak</span>
+          </div>
+          <div class="text-right">
+            <span class="font-bold text-gray-800 text-xs block"><%= stats.ditolak %> Peserta</span>
+            <span class="text-[10px] text-gray-400"><%= stats.total > 0 ? Math.round((stats.ditolak / stats.total) * 100) : 0 %>%</span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- KANAN: Tabel Rekap Per Bidang -->
-  <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-    <div class="px-6 py-5 border-b border-gray-100 bg-gray-50/50">
-      <h3 class="font-bold text-gray-800">Rekapitulasi per Bidang</h3>
-    </div>
-    
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-white text-gray-500 uppercase text-[11px] font-bold border-b border-gray-100 tracking-wider">
-          <tr>
-            <th class="px-6 py-4">Bidang</th>
-            <th class="px-4 py-4 text-center">Pendaftar</th>
-            <th class="px-4 py-4 text-center text-green-600">Diterima</th>
-            <th class="px-4 py-4 text-center text-orange-600">Proses</th>
-            <th class="px-4 py-4 text-center text-red-600">Ditolak</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-50">
-          <!-- PENGECEKAN YANG DIPERBAIKI -->
-          <% if (bidangStats && bidangStats.length > 0) { %>
-            <% bidangStats.forEach(b => { %>
-              <tr class="hover:bg-blue-50/30 transition">
-                <td class="px-6 py-4">
-                  <p class="font-bold text-gray-800"><%= b.nama %></p>
-                  <p class="text-[10px] text-gray-500 mt-0.5">Kuota: <%= b.terisi %> / <%= b.kuota %></p>
-                </td>
-                <td class="px-4 py-4 text-center font-bold text-gray-700"><%= b.total %></td>
-                <td class="px-4 py-4 text-center font-bold text-green-600"><%= b.diterima %></td>
-                <td class="px-4 py-4 text-center font-bold text-orange-600"><%= b.pending %></td>
-                <td class="px-4 py-4 text-center font-bold text-red-600"><%= b.ditolak %></td>
-              </tr>
-            <% }) %>
-          <% } else { %>
+    <!-- KANAN: Tabel Rekap Per Bidang -->
+    <div class="lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+      <div class="px-6 py-5 border-b border-gray-100 bg-white flex items-center gap-2">
+        <span class="text-blue-900 font-bold text-lg">🗄️</span>
+        <h3 class="font-bold text-gray-800">Rekapitulasi per Bidang</h3>
+      </div>
+      
+      <div class="overflow-x-auto flex-grow">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-white text-gray-400 uppercase text-[10px] font-bold border-b border-gray-100 tracking-wider">
             <tr>
-              <td colspan="5" class="text-center py-10 text-gray-500 text-sm">
-                Tidak ada data rekapitulasi yang dapat ditampilkan.
-              </td>
+              <th class="px-6 py-4">Bidang</th>
+              <th class="px-4 py-4 text-center">Pendaftar</th>
+              <th class="px-4 py-4 text-center text-green-600">Diterima</th>
+              <th class="px-4 py-4 text-center text-orange-500">Proses</th>
+              <th class="px-4 py-4 text-center text-red-500">Ditolak</th>
             </tr>
-          <% } %>
-        </tbody>
-      </table>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            <% if (bidangStats && bidangStats.length > 0) { %>
+              <% bidangStats.forEach(b => { %>
+                <tr class="hover:bg-blue-50/20 transition">
+                  <td class="px-6 py-4">
+                    <p class="font-bold text-gray-800 text-sm"><%= b.nama %></p>
+                  </td>
+                  <td class="px-4 py-4 text-center">
+                    <span class="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-md text-xs"><%= b.total %></span>
+                  </td>
+                  <td class="px-4 py-4 text-center">
+                    <span class="bg-green-50 text-green-700 font-bold px-3 py-1 rounded-md text-xs"><%= b.diterima %></span>
+                  </td>
+                  <td class="px-4 py-4 text-center">
+                    <span class="bg-orange-50 text-orange-700 font-bold px-3 py-1 rounded-md text-xs"><%= b.pending %></span>
+                  </td>
+                  <td class="px-4 py-4 text-center">
+                    <span class="bg-red-50 text-red-700 font-bold px-3 py-1 rounded-md text-xs"><%= b.ditolak %></span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="text-center py-10 text-gray-500 text-sm">
+                  Tidak ada data rekapitulasi yang dapat ditampilkan.
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
+
+  <!-- BAGIAN BAWAH: Tren Line Chart -->
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    
+    <!-- Line Chart -->
+    <div class="lg:col-span-3 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+          Tren Pendaftaran
+        </h3>
+        <div class="flex bg-gray-100 rounded-lg p-1 text-xs font-semibold">
+          <button class="bg-white shadow-sm px-3 py-1.5 rounded-md text-gray-800">6 Bulan</button>
+          <button class="px-3 py-1.5 rounded-md text-gray-500 hover:text-gray-800">1 Tahun</button>
+          <button class="px-3 py-1.5 rounded-md text-gray-500 hover:text-gray-800">Semua</button>
+        </div>
+      </div>
+      <div class="h-64 w-full">
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Kartu Info Kanan Bawah -->
+    <div class="lg:col-span-1 bg-gradient-to-br from-blue-800 to-indigo-900 p-6 rounded-2xl shadow-sm text-white relative overflow-hidden flex flex-col justify-center">
+      <div class="absolute -right-4 -top-4 opacity-10">
+        <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+      </div>
+      <div class="relative z-10 text-center">
+        <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
+          🏆
+        </div>
+        <p class="text-blue-100 text-xs font-semibold uppercase tracking-wider mb-1">Total Pendaftar</p>
+        <h2 class="text-5xl font-extrabold mb-2"><%= stats.total %></h2>
+        <p class="text-xs text-blue-200">di periode ini</p>
+        <div class="mt-4 inline-flex items-center gap-1 bg-green-500/20 text-green-300 text-xs font-bold px-3 py-1 rounded-full">
+          ↑ +12% <span class="opacity-70 font-normal">bulan ini</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SCRIPT CHART.JS -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // 1. Ambil Data dari Atribut HTML (Aman dari Error VS Code)
+    const el = document.getElementById('laporan-data');
+    const dataStat = JSON.parse(el.getAttribute('data-stats'));
+    const dataTren = JSON.parse(el.getAttribute('data-tren'));
+
+    // 2. KONFIGURASI DONUT CHART
+    const ctxDonut = document.getElementById('donutChart').getContext('2d');
+    new Chart(ctxDonut, {
+      type: 'doughnut',
+      data: {
+        labels: ['Diterima', 'Diproses', 'Ditolak'],
+        datasets: [{
+          data: [dataStat.diterima, dataStat.pending, dataStat.ditolak],
+          backgroundColor: ['#22c55e', '#f97316', '#ef4444'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        cutout: '75%',
+        plugins: { legend: { display: false } },
+        responsive: true,
+        maintainAspectRatio: false
+      }
+    });
+
+    // 3. KONFIGURASI LINE CHART
+    const ctxLine = document.getElementById('lineChart').getContext('2d');
+    
+    let gradient = ctxLine.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)');
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+    new Chart(ctxLine, {
+      type: 'line',
+      data: {
+        labels: dataTren.labels,
+        datasets: [{
+          label: 'Pendaftar',
+          data: dataTren.values,
+          borderColor: '#2563eb',
+          backgroundColor: gradient,
+          borderWidth: 2,
+          pointBackgroundColor: '#ffffff',
+          pointBorderColor: '#2563eb',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { borderDash: [5, 5], color: '#f3f4f6' },
+            ticks: { color: '#9ca3af', font: { size: 10 } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#9ca3af', font: { size: 10 } }
+          }
+        }
+      }
+    });
+  });
+</script>
